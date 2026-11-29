@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+/* Admin review links that land here by mistake are forwarded to review.html */
+if (/[?&]s=/.test(location.search) && /[?&]k=/.test(location.search)) location.replace(location.pathname.replace(/[^\/]*$/, "") + "review.html" + location.search);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="IQ Assessment">
+<link rel="apple-touch-icon" href="logo.png">
+<title>Al-Esraa Pharmaceuticals | IQ Assessment</title>
+<style>
+  :root{
+    --maroon:#862626;
+    --maroon-dark:#6a1c1c;
+    --maroon-soft:#f6eaea;
+    --grey:#766b6a;
+    --grey-light:#e9e5e4;
+    --ink:#2b2625;
+    --bg:#faf8f8;
+    --ok:#2e7d4f;
+    --warn:#c98a00;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);
+       -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  input,select{-webkit-user-select:text;user-select:text}
+  .stripes{height:10px;background:repeating-linear-gradient(90deg,var(--maroon) 0 60px,var(--grey) 60px 90px)}
+  header{background:#fff;border-bottom:1px solid var(--grey-light);padding:14px 24px;display:flex;align-items:center;gap:16px}
+  header img{height:64px;width:auto}
+  .wordmark{display:none;line-height:1}
+  .wordmark b{display:block;font-size:28px;letter-spacing:2px;color:var(--maroon);font-weight:800}
+  .wordmark span{font-size:11px;letter-spacing:6px;color:var(--grey)}
+  header h1{font-size:18px;margin:0 0 0 auto;color:var(--grey);font-weight:600}
+  main{max-width:760px;margin:28px auto;padding:0 18px}
+  .card{background:#fff;border:1px solid var(--grey-light);border-radius:14px;padding:28px;box-shadow:0 6px 24px rgba(134,38,38,.06)}
+  h2{margin:0 0 6px;color:var(--maroon)}
+  p.sub{margin:0 0 22px;color:var(--grey)}
+  label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+  input,select{width:100%;padding:12px 14px;border:1.5px solid #cfc8c7;border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--maroon);box-shadow:0 0 0 3px rgba(134,38,38,.15)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:13px 24px;font-weight:700;font-size:16px;transition:.15s}
+  .btn{background:var(--maroon);color:#fff}
+  .btn:hover{background:var(--maroon-dark)}
+  .btn:disabled{background:#c9b7b7;cursor:not-allowed}
+  .btn-ghost{background:var(--grey-light);color:var(--ink)}
+  .btn-ghost:hover{background:#dcd6d5}
+  .row{display:flex;gap:12px;justify-content:space-between;margin-top:26px;align-items:center}
+  .err{color:#b3261e;font-size:14px;margin-top:12px;min-height:18px}
+  .rules{background:var(--maroon-soft);border-left:5px solid var(--maroon);padding:14px 18px;border-radius:8px;margin:18px 0;font-size:15px;line-height:1.55}
+  .rules ul{margin:6px 0 0 18px;padding:0}
+  .hidden{display:none!important}
+
+  /* test screen */
+  #test{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10}
+  .topbar{display:flex;align-items:center;gap:18px;padding:10px 22px;background:#fff;border-bottom:1px solid var(--grey-light)}
+  .topbar img{height:44px}
+  .topbar .who{color:var(--grey);font-size:14px}
+  .timer{margin-left:auto;font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;color:var(--maroon);
+         background:var(--maroon-soft);padding:6px 16px;border-radius:10px}
+  .timer.low{background:var(--maroon);color:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.7}}
+  .viol{font-size:13px;color:var(--grey);border:1.5px solid var(--grey-light);border-radius:10px;padding:6px 12px}
+  .viol b{color:var(--maroon)}
+  .progress{height:6px;background:var(--grey-light)}
+  .progress div{height:100%;background:var(--maroon);width:0;transition:width .3s}
+  .testbody{flex:1;overflow:auto;padding:26px 18px}
+  .qwrap{max-width:780px;margin:0 auto}
+  .qnum{color:var(--grey);font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .qtext{font-size:22px;line-height:1.45;margin:8px 0 22px;font-weight:600}
+  .opt{display:flex;align-items:center;gap:14px;border:2px solid var(--grey-light);background:#fff;border-radius:12px;
+       padding:15px 18px;margin-bottom:12px;cursor:pointer;font-size:18px}
+  .opt:hover{border-color:#c9a5a5}
+  .opt.sel{border-color:var(--maroon);background:var(--maroon-soft)}
+  .opt .dot{width:30px;height:30px;border-radius:50%;background:var(--grey-light);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;color:var(--grey)}
+  .opt.sel .dot{background:var(--maroon);color:#fff}
+  .palette{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .palette button{width:38px;height:38px;padding:0;border-radius:8px;background:#fff;border:2px solid var(--grey-light);font-size:14px;color:var(--grey)}
+  .palette button.done{background:var(--grey);color:#fff;border-color:var(--grey)}
+  .palette button.cur{border-color:var(--maroon);color:var(--maroon);background:#fff;box-shadow:0 0 0 2px rgba(134,38,38,.2)}
+  .palette button.done.cur{background:var(--maroon);color:#fff}
+
+  /* violation overlay */
+  #lock{position:fixed;inset:0;background:rgba(106,28,28,.97);color:#fff;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+  #lock .box{max-width:520px}
+  #lock h2{color:#fff;font-size:30px}
+  #lock p{font-size:17px;line-height:1.55}
+  #lock .btn{background:#fff;color:var(--maroon);margin-top:12px}
+  #lock .t{font-size:15px;opacity:.85;margin-top:18px}
+
+  .done-card{text-align:center;padding:40px 28px}
+  .done-card .tick{width:76px;height:76px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-size:40px;margin:0 auto 14px}
+  footer{text-align:center;color:var(--grey);font-size:12px;padding:18px}
+
+  #qtext,.opt{direction:rtl;text-align:right}
+  #qimg{text-align:center}
+  #qimg img{max-width:100%;height:auto;background:#fff;border:1px solid var(--grey-light);border-radius:10px;padding:8px;margin-bottom:18px;pointer-events:none;-webkit-user-drag:none}
+
+  /* phones */
+  @media (max-width:640px){
+    header{padding:10px 14px;gap:10px} header img{height:44px} header h1{font-size:14px}
+    main{margin:16px auto} .card{padding:20px}
+    .topbar{flex-wrap:wrap;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+    .topbar img{height:30px} .topbar .who{order:5;flex-basis:100%;font-size:12px}
+    .timer{font-size:20px;padding:4px 10px} .viol{font-size:12px;padding:4px 8px}
+    .qtext{font-size:18px} .opt{font-size:16px;padding:13px 14px}
+    .testbody{padding:18px 14px calc(18px + env(safe-area-inset-bottom))}
+    #lock h2{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== REGISTRATION ===== -->
+<section id="reg">
+  <div class="stripes"></div>
+  <header>
+    <img src="logo.png" alt="Al-Esraa Pharmaceuticals" onerror="this.style.display='none';document.getElementById('wm1').style.display='block'">
+    <div class="wordmark" id="wm1"><b>ALESRAA</b><span>PHARMACEUTICALS</span></div>
+    <h1>Candidate IQ Assessment</h1>
+  </header>
+  <main>
+    <div class="card" id="step1">
+      <h2>Welcome</h2>
+      <p class="sub">Please enter your details to begin.</p>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
+
+      <label for="dept">Department Applied For</label>
+      <select id="dept">
+        <option value="">— Select a department —</option>
+        <option>Production</option>
+        <option>Quality Control</option>
+        <option>Quality Assurance</option>
+        <option>Engineering</option>
+        <option>R&amp;D</option>
+        <option>Supply Chain</option>
+        <option>HR</option>
+        <option>IT</option>
+        <option>Finance</option>
+        <option>Process Optimization</option>
+      </select>
+
+      <label for="pos">Position Applied For</label>
+      <input id="pos" type="text" placeholder="e.g. Production Supervisor" maxlength="80">
+
+      <div class="err" id="err1"></div>
+      <div class="row"><span></span><button class="btn" id="next1">Next</button></div>
+    </div>
+
+    <div class="card hidden" id="step2">
+      <h2>Candidate Name</h2>
+      <p class="sub">Enter your full name as it appears on your ID.</p>
+      <label for="name">Full Name</label>
+      <input id="name" type="text" placeholder="Full name" maxlength="80" autocomplete="name">
+
+      <div class="rules">
+        <b>Before you start — please read:</b>
+        <ul>
+          <li>The test has <b><span id="qn">20</span> questions</b> and a <b>25-minute</b> timer. The timer cannot be paused.</li>
+          <li>The test opens in <b>full screen automatically</b>. Do not exit full screen.</li>
+          <li><b>Switching tabs or windows, or leaving full screen, is recorded as cheating</b> and reported to HR.</li>
+          <li>Copy, paste, right-click and developer tools are disabled and monitored.</li>
+          <li><b>iPhone / iPad:</b> leaving the page, switching apps, or opening the notification or control panel is recorded as a violation. For best results, turn on Do Not Disturb first.</li>
+          <li>Close all other apps and tabs now. A laptop or desktop is recommended.</li>
+        </ul>
+      </div>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500">
+        <input type="checkbox" id="agree" style="width:20px;height:20px;margin-top:2px">
+        <span>I have read and accept these conditions.</span>
+      </label>
+
+      <div class="err" id="err2"></div>
+      <div class="row">
+        <button class="btn-ghost" id="back2">Back</button>
+        <button class="btn" id="start">Start Test</button>
+      </div>
+    </div>
+  </main>
+  <footer>© Al-Esraa Pharmaceuticals — Recruitment</footer>
+</section>
+
+<!-- ===== TEST ===== -->
+<section id="test" class="hidden">
+  <div class="topbar">
+    <img src="logo.png" alt="" onerror="this.style.display='none'">
+    <div class="who" id="who"></div>
+    <div class="viol">Violations: <b id="vcount">0</b></div>
+    <div class="timer" id="timer">25:00</div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="testbody">
+    <div class="qwrap">
+      <div class="qnum" id="qnum"></div>
+      <div class="qtext" id="qtext"></div>
+      <div id="qimg"></div>
+      <div id="opts"></div>
+      <div class="row">
+        <button class="btn-ghost" id="prev">Previous</button>
+        <button class="btn" id="nextq">Next</button>
+      </div>
+      <div class="palette" id="palette"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== VIOLATION LOCK ===== -->
+<div id="lock" class="hidden">
+  <div class="box">
+    <h2>⚠ Violation recorded</h2>
+    <p id="lockmsg"></p>
+    <p>This has been logged and will be reported to the recruitment team. The timer is still running.</p>
+    <button class="btn" id="resume">Return to full screen</button>
+    <div class="t" id="locktime"></div>
+  </div>
+</div>
+
+<!-- ===== FINISHED ===== -->
+<section id="fin" class="hidden">
+  <div class="stripes"></div>
+  <header>
+    <img src="logo.png" alt="" onerror="this.style.display='none';document.getElementById('wm2').style.display='block'">
+    <div class="wordmark" id="wm2"><b>ALESRAA</b><span>PHARMACEUTICALS</span></div>
+  </header>
+  <main>
+    <div class="card done-card">
+      <div class="tick">✓</div>
+      <h2>Thank you!</h2>
+      <p class="sub" id="finmsg">Your answers have been submitted. Our recruitment team will contact you.</p>
+      <p class="sub">You may now close this window.</p>
+    </div>
+  </main>
+</section>
+
+<script>
+/* =========================================================
+   CONFIG — paste your Apps Script Web App URL below
+   ========================================================= */
+const API_URL = "https://script.google.com/macros/s/AKfycby0nL6Ir-_HxyQ9CihznD9h_ulhCcRd3yhBbSlUpJ3ZVaJo08nX0IeXVDBAb5IIlbWM/exec";
+const DURATION_SEC = 25 * 60;
+
+/* Questions (answer key is NOT here — scoring happens on the server) */
+const QUESTIONS = [
+ {"id": 1, "q": "أي من هذه الأشياء أقل صلة بالآخرين؟", "o": {"A": "الثعبان", "B": "الكلب", "C": "الأسد", "D": "الفأر"}},
+ {"id": 2, "q": "ما هو الرقم الذي يجب أن يأتي تاليًا في هذه السلسلة:\n1 ، 1 ، 2 ، 3 ، 5 ، 8 ، 13 ؟", "o": {"A": "36", "B": "21", "C": "19", "D": "8"}},
+ {"id": 3, "q": "لو كان اليوم الذي بعد الغد هو السبت، فماذا كان الأمس؟", "o": {"A": "الأربعاء", "B": "الخميس", "C": "الجمعة", "D": "السبت"}},
+ {"id": 4, "q": "محمد أكبر من عمر، وعمر أصغر من طارق، فإن محمد يكون .... من طارق", "o": {"A": "متساوي في العمر", "B": "أكبر", "C": "لا يمكن التحديد", "D": "أصغر"}},
+ {"id": 5, "q": "القهوة بالنسبة للكأس، مثل الرأس بالنسبة إلى....", "o": {"A": "العين", "B": "النظارة", "C": "الأنف", "D": "القبعة"}},
+ {"id": 6, "q": "ما هو الرقم الشاذ في هذه الأرقام: 39, 72, 9, 5, 6, 27 ؟", "o": {"A": "27", "B": "6", "C": "9", "D": "5"}},
+ {"id": 7, "q": "عندما كانت سمية في السادسة عشرة من عمرها، كان عمرها أربعة أضعاف عمر أخيها الأصغر. ما هو السن الذي سيكون فيه عمر سمية ضعف عمر أخيها؟", "o": {"A": "20", "B": "22", "C": "28", "D": "24"}},
+ {"id": 8, "q": "ما هو نصف الجذر التربيعي للعدد 400؟", "o": {"A": "40", "B": "200", "C": "10", "D": "20"}},
+ {"id": 9, "q": "\"لو أنك قمت بقلب القفاز الأيسر من الداخل إلى الخارج، فإنك ستجعله ملائمًا ليدك اليمنى\"، هذه العبارة صحيحة أم خاطئة؟", "o": {"A": "صحيحة", "B": "خاطئة"}},
+ {"id": 10, "q": "ما هو الرقم الذي إذا قُسم على 2 يتبقى 1، وعلى 3 يتبقى 1، وعلى 4 يتبقى 1، وعلى 5 يتبقى 1، وعلى 6 يتبقى 1، أما عندما نقسمه على 7 فإنه لا يتبقى شيء؟", "o": {"A": "422", "B": "618", "C": "301"}},
+ {"id": 11, "q": "إذا قام محمد ببيع دراجة بمبلغ 50 دولارًا، ثم اشتراها مرة أخرى بـ 40 دولارًا، ثم باعها مرة أخرى بـ 55 دولارًا، فما هو مكسبه في العملية أو خسارته؟", "o": {"A": "كسب 15 دولارًا", "B": "كسب 55 دولارًا", "C": "خسر 10 دولارات", "D": "لا يمكن التحديد"}},
+ {"id": 12, "q": "ما هو خُمس ربع نصف العدد 200؟", "o": {"A": "10", "B": "15", "C": "2", "D": "20", "E": "5"}},
+ {"id": 13, "q": "عادل اشترى 13 كيلوجرامًا من السكر من المتجر، لكنه لا يستطيع أن يحمل أكثر من 3 كيلوجرامات. كم عدد الرحلات التي سيقوم بها عادل من المتجر إلى منزله ومن ثم العودة ليقوم بنقل الـ 13 كيلوجرامًا التي اشتراها؟", "o": {"A": "3 رحلات", "B": "4 رحلات ونصف", "C": "5 رحلات", "D": "10 رحلات"}},
+ {"id": 14, "q": "سقطت ضفدعة في بئر عميق، عمقه 30 مترًا. دأبت الضفدعة يوميًا على تسلق مترين كل صباح، لكنها في فترة المساء تنزلق مترًا واحدًا بسبب الندى المتكون على جدران البئر. كم يومًا تحتاج الضفدعة حتى تخرج من البئر؟", "o": {"A": "30", "B": "60", "C": "45", "D": "29"}},
+ {"id": 15, "q": "إذا كان 4 كُتّاب يستطيعون أن يقوموا بكتابة 4 صفحات خلال 4 ساعات، فكم كاتبًا نحتاج من أجل أن نكتب 8 صفحات في 8 ساعات؟", "o": {"A": "8 كُتّاب", "B": "4 كُتّاب", "C": "6 كُتّاب", "D": "كاتبين"}},
+ {"id": 16, "q": "ما هو الرقم التالي في هذه السلسلة:\n5 ، 5 ، 15 ، 55 ، 755 ، .... ؟", "o": {"A": "15025", "B": "40715", "C": "22255", "D": "81250"}},
+ {"id": 17, "q": "إذا كان 6 أسود يستطيعون التغلب على 13 ضبعًا ونمرين، بينما يمكن لـ 3 ضباع هزيمة نمر واحد، بينما الأسد يستطيع هزيمتهم، أما نمران فيستطيعان هزيمة 5 ضباع، وأسدان يتعادلان مع نمر وثلاثة ضباع، فهل يستطيع 15 أسدًا مع 8 نمور في جانب، هزيمة 75 ضبعًا في جانب آخر؟", "o": {"A": "نعم", "B": "لا"}},
+ {"id": 18, "q": "صلاح أب في الخامسة والسبعين من عمره اليوم، لديه ثلاث بنات: أسماء، ونرمين، وغادة. إذا كان عمر صلاح الآن يساوي مجموع أعمار بناته الثلاث، وعمر أسماء بعد خمس سنوات من الآن سيكون ضعف عمر نرمين في ذلك الوقت، التي ستكون قد بلغت الخامسة والعشرين، فكم هو عمر غادة الآن؟", "o": {"A": "5", "B": "15", "C": "10", "D": "25"}},
+ {"id": 19, "q": "ما هو الرقم الذي يقع بين 60 و150، وهو مضاعف للرقم 7، ومجموع خاناته يساوي 10؟ هل عرفت الرقم؟", "o": {"A": "36", "B": "84", "C": "82", "D": "91", "E": "10"}},
+ {"id": 20, "q": "ما هو الرقم التالي في هذه السلسلة:\n100 ، 108 ، 115 ، 121 ، .... ؟", "o": {"A": "124", "B": "126", "C": "127", "D": "125"}}
+];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const fmt = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+
+/* ---------- full-screen helper (standard + Safari webkit-prefixed; iPhone has none) ---------- */
+const FS = {
+  el: document.documentElement,
+  supported: !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
+  active(){ return document.fullscreenElement || document.webkitFullscreenElement || null; },
+  async request(){
+    try{
+      const p = this.el.requestFullscreen ? this.el.requestFullscreen({navigationUI:"hide"}) : this.el.webkitRequestFullscreen();
+      await p;
+    }catch(e){ return false; }
+    await new Promise(r => setTimeout(r, 250));
+    return !!this.active();
+  },
+  async exit(){
+    try{
+      if (!this.active()) return;
+      if (document.exitFullscreen) await document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }catch(e){}
+  },
+  mode(){
+    if (this.supported) return "Full screen enforced";
+    return navigator.standalone ? "Home-screen app (no full-screen API)" : "No full-screen API (iPhone/iOS) - app/tab switches tracked";
+  }
+};
+
+async function api(payload, opts={}){
+  const res = await fetch(API_URL, {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},   // avoids CORS preflight with Apps Script
+    body:JSON.stringify(payload),
+    keepalive: !!opts.keepalive
+  });
+  return res.json();
+}
+
+$("qn").textContent = QUESTIONS.length;
+
+/* ---------- state ---------- */
+const S = {
+  email:"", dept:"", pos:"", name:"",
+  sessionId:null, order:[], optOrder:{}, answers:{}, cur:0,
+  startedAt:0, running:false, submitted:false,
+  counts:{tab:0, fullscreen:0, input:0},
+  log:[], lastEventAt:0
+};
+const totalViolations = () => S.counts.tab + S.counts.fullscreen;   // blocked inputs are logged but NOT counted
+
+/* ---------- registration ---------- */
+$("next1").onclick = () => {
+  const email = $("email").value.trim(), dept = $("dept").value, pos = $("pos").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return $("err1").textContent = "Please enter a valid email address.";
+  if (!dept) return $("err1").textContent = "Please select the department you applied for.";
+  if (pos.length < 2) return $("err1").textContent = "Please enter the position you applied for.";
+  $("err1").textContent = "";
+  Object.assign(S,{email,dept,pos});
+  $("step1").classList.add("hidden"); $("step2").classList.remove("hidden");
+  $("name").focus();
+};
+$("back2").onclick = () => { $("step2").classList.add("hidden"); $("step1").classList.remove("hidden"); };
+
+$("start").onclick = async () => {
+  const name = $("name").value.trim();
+  if (name.split(/\s+/).length < 2) return $("err2").textContent = "Please enter your full name (first and last).";
+  if (!$("agree").checked) return $("err2").textContent = "You must accept the conditions to continue.";
+  if (API_URL.startsWith("PASTE")) return $("err2").textContent = "Setup incomplete: API_URL has not been configured.";
+  S.name = name; $("err2").textContent = "";
+  $("start").disabled = true; $("start").textContent = "Starting…";
+
+  // Fullscreen MUST be requested directly from this click (user gesture).
+  // iPhone has no full-screen API: those devices run in "tracking" mode (app/tab switches are still recorded).
+  S.mode = FS.mode();
+  if (FS.supported){
+    const ok = await FS.request();
+    if (!ok){ $("start").disabled=false; $("start").textContent="Start Test"; return $("err2").textContent = "Full screen was blocked. Please allow it and try again."; }
+  }
+
+  try{
+    const r = await api({action:"start", name:S.name, email:S.email, dept:S.dept, position:S.pos,
+                         ua:navigator.userAgent, screen:screen.width+"x"+screen.height,
+                         multiMonitor: (window.screen && window.screen.isExtended) ? "YES" : "no", mode:S.mode});
+    if (!r.ok) throw new Error(r.error || "Could not start.");
+    S.sessionId = r.sessionId;
+  }catch(e){
+    FS.exit();
+    $("start").disabled=false; $("start").textContent="Start Test";
+    const netFail = /failed to fetch|networkerror|load failed/i.test(e.message || "");
+    return $("err2").textContent = netFail
+      ? "Cannot reach the server. Check your internet connection, then tell the recruiter if it continues. (Admin: the Apps Script URL must end in /exec and be deployed with access = Anyone.)"
+      : (e.message || "Connection problem. Please try again.");
+  }
+  beginTest();
+};
+
+/* ---------- test ---------- */
+function beginTest(){
+  S.order = shuffle(QUESTIONS.map((_,i)=>i));
+  QUESTIONS.forEach(q => S.optOrder[q.id] = shuffle(Object.keys(q.o)));   // figure questions keep A-D fixed (letters are printed in the picture)
+  S.startedAt = Date.now(); S.running = true;
+  $("reg").classList.add("hidden"); $("test").classList.remove("hidden");
+  $("who").textContent = S.name + " · " + S.dept;
+  buildPalette(); renderQ(); tick(); S.timerId = setInterval(tick, 500);
+  armMonitoring();
+}
+
+function tick(){
+  const left = Math.max(0, DURATION_SEC - Math.floor((Date.now()-S.startedAt)/1000));
+  $("timer").textContent = fmt(left);
+  $("timer").classList.toggle("low", left <= 120);
+  if (left <= 0 && !S.submitted) submit("Time expired");
+}
+
+function buildPalette(){
+  $("palette").innerHTML = "";
+  S.order.forEach((qi,pos)=>{
+    const b = document.createElement("button"); b.textContent = pos+1;
+    b.onclick = () => { S.cur = pos; renderQ(); };
+    $("palette").appendChild(b);
+  });
+}
+function renderQ(){
+  const q = QUESTIONS[S.order[S.cur]];
+  $("qnum").textContent = `Question ${S.cur+1} of ${QUESTIONS.length}`;
+  $("qtext").innerHTML = q.q.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>");
+  $("qimg").innerHTML = "";
+  if (q.img){ const im = new Image(); im.src = q.img; im.alt = "Question figure"; im.draggable = false; $("qimg").appendChild(im); }
+  const box = $("opts"); box.innerHTML = "";
+  S.optOrder[q.id].forEach((letter,i)=>{
+    const d = document.createElement("div");
+    d.className = "opt" + (S.answers[q.id]===letter ? " sel" : "");
+    d.innerHTML = `<span class="dot">${"ABCDE"[i]}</span><span></span>`;
+    d.lastChild.textContent = q.o[letter];
+    d.onclick = () => { S.answers[q.id] = letter; renderQ(); };
+    box.appendChild(d);
+  });
+  [...$("palette").children].forEach((b,i)=>{
+    b.className = (S.answers[QUESTIONS[S.order[i]].id] ? "done " : "") + (i===S.cur ? "cur" : "");
+  });
+  $("bar").style.width = (Object.keys(S.answers).length/QUESTIONS.length*100)+"%";
+  $("prev").style.visibility = S.cur===0 ? "hidden" : "visible";
+  $("nextq").textContent = S.cur===QUESTIONS.length-1 ? "Submit Test" : "Next";
+}
+$("prev").onclick = () => { if (S.cur>0){S.cur--; renderQ();} };
+$("nextq").onclick = () => {
+  if (S.cur < QUESTIONS.length-1){ S.cur++; renderQ(); return; }
+  const un = QUESTIONS.length - Object.keys(S.answers).length;
+  if (un>0 && !confirm(`You have ${un} unanswered question(s). Submit anyway?`)) return;
+  submit("Completed");
+};
+
+/* ---------- cheating detection ---------- */
+function violation(type, detail){
+  if (!S.running || S.submitted) return;
+  const now = Date.now();
+  // One physical action (e.g. Alt+Tab) fires blur + visibilitychange + fullscreenchange.
+  // Merge anything within 1.5s into a single violation, keeping the most specific type.
+  const rank = {fullscreen:3, tab:2, focus:1, input:0};
+  const last = S.log[S.log.length-1];
+  if (last && type !== "input" && last.type !== "input" && now - last.t < 1500){
+    if (rank[type] > rank[last.type]) {
+      S.counts[last.type]--; S.counts[type]++; last.type = type; last.detail = detail;
+      sendEvent(last, true);
+    }
+    return;
+  }
+  S.counts[type]++;
+  const ev = {t:now, type, detail, at:new Date(now).toLocaleTimeString("en-GB"), n:totalViolations()};
+  S.log.push(ev);
+  $("vcount").textContent = totalViolations();
+  sendEvent(ev, false);
+  if (type !== "input") showLock(type, detail);
+}
+function sendEvent(ev, isUpdate){
+  api({action:"event", sessionId:S.sessionId, counts:S.counts, total:totalViolations(),
+       log:S.log.map(logLine)}, {keepalive:true}).catch(()=>{});
+}
+const logLine = e => (e.type==="input" ? "(not counted) " : "#"+e.n+" ") + `${e.at} ${labelOf(e.type)} – ${e.detail}`;
+const labelOf = t => ({tab:"TAB SWITCH", fullscreen:"EXIT FULLSCREEN", focus:"WINDOW FOCUS LOST", input:"BLOCKED INPUT"})[t];
+
+function showLock(type, detail){
+  const msgs = {
+    fullscreen:"You exited full screen mode.",
+    tab:"You switched to another tab or window.",
+    focus:"The test window lost focus."
+  };
+  $("lockmsg").textContent = msgs[type] + ` Total violations so far: ${totalViolations()}.`;
+  $("resume").textContent = FS.supported ? "Return to full screen" : "Continue test";
+  $("lock").classList.remove("hidden");
+}
+$("resume").onclick = async () => {
+  if (FS.supported && !FS.active()) await FS.request();
+  if (!FS.supported || FS.active()) $("lock").classList.add("hidden");
+};
+
+function armMonitoring(){
+  document.addEventListener("visibilitychange", () => { if (document.hidden) violation("tab","Page hidden / tab switched"); });
+  window.addEventListener("blur", () => setTimeout(()=>{ if (!document.hasFocus()) violation("tab","Window lost focus (switched to another window)"); }, 250));
+  ["fullscreenchange","webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (FS.supported && !FS.active()) violation("fullscreen","Left full screen"); }));
+  window.addEventListener("pagehide", () => { if (!S.submitted && S.running) violation("tab","Page unloaded / closed"); });
+  window.addEventListener("beforeunload", e => { if (!S.submitted){ e.preventDefault(); e.returnValue=""; } });
+
+  ["copy","cut","paste","contextmenu","dragstart","selectstart"].forEach(ev =>
+    document.addEventListener(ev, e => {
+      if (e.target.closest && e.target.closest("input,select")) return;
+      e.preventDefault(); if (ev!=="selectstart") violation("input", ev+" attempt");
+    }));
+  document.addEventListener("keydown", e => {
+    const k = e.key.toLowerCase();
+    const bad = e.key==="F12" || e.key==="PrintScreen" || e.key==="F5" ||
+      (e.ctrlKey||e.metaKey) && ["c","v","x","a","p","s","u","f","r"].includes(k) ||
+      (e.ctrlKey||e.metaKey) && e.shiftKey && ["i","j","c","s"].includes(k) ||
+      (e.altKey && e.key==="Tab") || e.key==="Meta" || e.key==="OS";
+    if (bad){ e.preventDefault(); violation("input","Key: "+(e.ctrlKey?"Ctrl+":"")+(e.shiftKey?"Shift+":"")+(e.altKey?"Alt+":"")+e.key); }
+  });
+  // Developer tools heuristic (docked devtools shrinks the viewport)
+  setInterval(() => {
+    if (!S.running || !FS.supported || navigator.maxTouchPoints > 1) return;   // heuristic is unreliable on touch devices
+    if (window.outerWidth - window.innerWidth > 200 || window.outerHeight - window.innerHeight > 200)
+      violation("input","Possible developer tools / window resize");
+  }, 2000);
+}
+
+/* ---------- submit ---------- */
+async function submit(reason){
+  if (S.submitted) return;
+  S.submitted = true; S.running = false; clearInterval(S.timerId);
+  $("lock").classList.add("hidden");
+  await FS.exit();
+  $("test").classList.add("hidden"); $("fin").classList.remove("hidden");
+  $("finmsg").textContent = "Submitting your answers…";
+  const payload = {action:"submit", sessionId:S.sessionId, answers:S.answers, reason,
+    counts:S.counts, total:totalViolations(),
+    log:S.log.map(logLine),
+    clientElapsedSec:Math.round((Date.now()-S.startedAt)/1000)};
+  for (let i=0;i<4;i++){
+    try{
+      const r = await api(payload);
+      if (r.ok){ $("finmsg").textContent = "Your answers have been submitted. Our recruitment team will contact you."; return; }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r, 1500*(i+1)));
+  }
+  $("finmsg").textContent = "We could not confirm your submission. Please do NOT close this page — tell the recruiter.";
+}
+</script>
+</body>
+</html>
